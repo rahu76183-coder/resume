@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Rahul N — Home</title>
+<style>
+  :root{--bg:#0f1724;--card:#0b1220;--accent:#10b981;--muted:#94a3b8;--glass:rgba(255,255,255,0.04)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,Arial;background:linear-gradient(180deg,#071026,#0b1220);color:#e6eef8;min-height:100vh}
+  .wrap{max-width:980px;margin:28px auto;padding:18px}
+  header{display:flex;align-items:center;gap:18px}
+  .logo{width:64px;height:64px;border-radius:12px;background:var(--glass);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+  h1{margin:0;font-size:1.6rem}
+  .hero{display:flex;gap:20px;margin-top:18px}
+  .left{flex:0 0 280px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);padding:18px;border-radius:12px}
+  .photo{width:100%;height:280px;border-radius:10px;object-fit:cover;background:#081223}
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#052018;padding:8px 10px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+  .btn.alt{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+  .right{flex:1;background:rgba(255,255,255,0.02);padding:18px;border-radius:12px}
+  .muted{color:var(--muted);font-size:0.95rem}
+  nav{margin-top:12px;display:flex;gap:12px}
+  nav a{color:var(--muted);text-decoration:none;padding:6px 8px;border-radius:8px}
+  nav a:hover{color:#fff;background:rgba(255,255,255,0.03)}
+  footer{margin-top:18px;color:var(--muted);font-size:0.9rem;text-align:center}
+  label.file{display:inline-block;padding:8px;border-radius:8px;background:#071a12;border:1px dashed rgba(255,255,255,0.03);cursor:pointer;color:var(--muted)}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">RN</div>
+      <div>
+        <h1>Rahul N</h1>
+        <div class="muted">Frontend Enthusiast · UI / UX · Web</div>
+      </div>
+    </header>
+
+    <div class="hero">
+      <aside class="left">
+        <img id="hero-photo" class="photo" alt="Profile photo">
+        <div class="actions">
+          <label class="file">
+            Upload / Capture Photo
+            <input id="photo-file" type="file" accept="image/*" capture="environment">
+          </label>
+          <button id="remove-photo" class="btn alt">Remove</button>
+          <button id="open-resume" class="btn">Resume</button>
+        </div>
+        <nav>
+          <a href="index.html">Home</a>
+          <a href="resume.html">Resume</a>
+          <a href="biodata.html">Bio-data</a>
+        </nav>
+      </aside>
+
+      <main class="right">
+        <h2 style="margin-top:0">Hi, I'm Rahul</h2>
+        <p class="muted" id="tagline">I design and build fast, accessible websites. I enjoy writing clean CSS and JavaScript.</p>
+
+        <section style="margin-top:12px">
+          <h3 style="margin:.2rem 0">Quick Info</h3>
+          <p class="muted" id="quick-contact">rahul@example.com • +91 91234 56789 • Bangalore</p>
+        </section>
+
+        <section style="margin-top:12px">
+          <h3 style="margin:.2rem 0">About</h3>
+          <p class="muted">A focused front-end developer learning modern web tooling. This demo stores photo & profile locally in the browser.</p>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      © <span id="yr"></span> Rahul N — Local storage demo
+    </footer>
+  </div>
+
+<script>
+  const PHOTO_KEY = 'rahul_profile_photo';
+  const photoEl = document.getElementById('hero-photo');
+  const fileInput = document.getElementById('photo-file');
+  const removeBtn = document.getElementById('remove-photo');
+  const openResume = document.getElementById('open-resume');
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('yr').textContent = new Date().getFullYear();
+    const p = localStorage.getItem(PHOTO_KEY);
+    if (p) { photoEl.src = p; photoEl.alt = 'Profile photo'; } else { photoEl.src=''; photoEl.alt='No photo set'; }
+  });
+
+  function toDataURL(file) {
+    return new Promise((res, rej) => {
+      const fr = new FileReader();
+      fr.onload = () => res(fr.result);
+      fr.onerror = rej;
+      fr.readAsDataURL(file);
+    });
+  }
+
+  fileInput.addEventListener('change', async (e) => {
+    const f = e.target.files && e.target.files[0];
+    if(!f) return;
+    if(f.size > 5*1024*1024 && !confirm('Image is large (>5MB). Continue?')) return;
+    try {
+      const d = await toDataURL(f);
+      localStorage.setItem(PHOTO_KEY, d);
+      photoEl.src = d;
+      alert('Photo saved locally.');
+    } catch(err){ alert('Failed to read photo.'); console.error(err); }
+    finally { fileInput.value=''; }
+  });
+
+  removeBtn.addEventListener('click', () => {
+    if(confirm('Remove saved photo?')) {
+      localStorage.removeItem(PHOTO_KEY);
+      photoEl.src='';
+      alert('Photo removed.');
+    }
+  });
+
+  openResume.addEventListener('click', () => location.href='resume.html');
+</script>
+</body>
+</html>
